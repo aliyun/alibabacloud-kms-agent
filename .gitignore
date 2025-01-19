@@ -1,0 +1,16 @@
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.log
+*.out
+*DS_Store
+.idea/
+*.iml/
+.vscode/
+logs/
+vendor/
+test/
+target/

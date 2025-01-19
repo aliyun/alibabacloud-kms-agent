@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  kms-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: kms-agent
+    environment:
+      - ALIBABA_CLOUD_ACCESS_KEY_ID=<ak>
+      - ALIBABA_CLOUD_ACCESS_KEY_SECRET=<sk>
+      - KMS_TOKEN=<token>
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    container_name: app
+    network_mode: "container:kms-agent"
+    depends_on:
+        - kms-agent

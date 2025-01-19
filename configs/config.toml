@@ -1,0 +1,17 @@
+# config demo
+[Server]
+HttpPort = 2025
+
+[AliyunKMS]
+Region = "cn-hangzhou"
+
+[Cache]
+CacheType = "InMemory"
+CacheSize = 1000
+TtlSeconds = 300
+
+[Log]
+LogLevel = "Debug"
+LogPath = "./logs/"
+MaxSize = 100
+MaxBackups = 2
