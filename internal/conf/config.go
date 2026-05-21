@@ -1,10 +1,19 @@
 package conf
 
 import (
+	"encoding/json"
 	"errors"
+	"strings"
+
+	"io/ioutil"
+
 	"github.com/BurntSushi/toml"
 	"github.com/aliyun/alibabacloud-kms-agent/internal/model"
-	"strings"
+)
+
+const (
+	JsonConfigSuffix = ".json"
+	TomlConfigSuffix = ".toml"
 )
 
 var (
@@ -26,7 +35,8 @@ var (
 	DefaultCacheSize  = 1000
 	DefaultEnableLRU  = false
 
-	DefaultLogLevel   = "Debug"
+	DefaultLogMode    = LogModeFile
+	DefaultLogLevel   = "Info"
 	DefaultLogPath    = "./logs/"
 	DefaultLogSize    = 200 // MB
 	DefaultLogBackups = 3
@@ -40,6 +50,13 @@ var (
 	EmptySSRFHeadersErrMsg      = "empty ssrf headers"
 	EmptySSRFEnvVariablesErrMsg = "empty ssrf envs"
 	InvalidResponseType         = "invalid response type"
+	EmptyAuthMethodErrMsg       = "empty auth method"
+	EmptyAapArnErrMsg           = "empty aap arn"
+)
+
+const (
+	LogModeFile   = "File"
+	LogModeStdout = "Stdout"
 )
 
 type Config struct {
@@ -60,9 +77,17 @@ type ServerConfig struct {
 	IgnoreTransientErrors *bool     `toml:"IgnoreTransientErrors,omitempty"`
 }
 type KmsConfig struct {
-	Region     *string `toml:"Region,omitempty"`
-	Endpoint   *string `toml:"Endpoint,omitempty"`
-	CaFilePath *string `toml:"CaFilePath,omitempty"`
+	Region        *string `toml:"Region,omitempty"`
+	Endpoint      *string `toml:"Endpoint,omitempty"`
+	CaFilePath    *string `toml:"CaFilePath,omitempty"`
+	RemoteRoleArn *string `toml:"RemoteRoleArn,omitempty"`
+	// 自定义认证方式
+	AuthMethod            *string `toml:"AuthMethod"`
+	AapArn                *string `toml:"AapArn"`
+	TokenPath             *string `toml:"TokenPath,omitempty"`
+	ClientKeyConfigPath   *string `toml:"ClientKeyConfigPath,omitempty"`
+	ClientKeyPasswordPath *string `toml:"ClientKeyPasswordPath,omitempty"`
+	Environment           *string `toml:"Environment,omitempty"`
 }
 
 type CacheConfig struct {
@@ -73,6 +98,7 @@ type CacheConfig struct {
 }
 
 type LogConfig struct {
+	LogMode    *string `toml:"LogMode,omitempty"`
 	LogLevel   *string `toml:"LogLevel,omitempty"`
 	LogPath    *string `toml:"LogPath,omitempty"`
 	MaxSize    *int    `toml:"MaxSize,omitempty"`
@@ -81,14 +107,27 @@ type LogConfig struct {
 
 func LoadConfigFormFile(configPath string) (Config, error) {
 	var cfg = Config{}
-	_, err := toml.DecodeFile(configPath, &cfg)
-	if err != nil {
-		return Config{}, errors.New(InvalidConfigErrMsg)
+	if strings.HasSuffix(configPath, JsonConfigSuffix) {
+		data, err := ioutil.ReadFile(configPath)
+		if err != nil {
+			return Config{}, errors.New(InvalidConfigErrMsg)
+		}
+		err = json.Unmarshal(data, &cfg)
+		if err != nil {
+			return Config{}, errors.New(InvalidConfigErrMsg)
+		}
+	} else if strings.HasSuffix(configPath, TomlConfigSuffix) {
+		_, err := toml.DecodeFile(configPath, &cfg)
+		if err != nil {
+			return Config{}, errors.New(InvalidConfigErrMsg)
+		}
+	} else {
+		return Config{}, errors.New("invalid config file")
 	}
 
 	setDefaults(&cfg)
 
-	err = validateConfig(cfg)
+	err := validateConfig(cfg)
 	if err != nil {
 		return Config{}, err
 	}
@@ -154,6 +193,9 @@ func setDefaults(c *Config) {
 	}
 
 	// log
+	if c.Log.LogMode == nil {
+		c.Log.LogMode = &DefaultLogMode
+	}
 	if c.Log.LogLevel == nil {
 		c.Log.LogLevel = &DefaultLogLevel
 	}
@@ -205,5 +247,6 @@ func validateConfig(c Config) (err error) {
 	if *c.Cache.CacheSize < 0 || *c.Cache.CacheSize > 1000 {
 		return errors.New(InvalidCacheSizeErrMsg)
 	}
+
 	return nil
 }

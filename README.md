@@ -84,6 +84,16 @@ Endpoint = "kms.cn-hangzhou.aliyuncs.com"  # Public gateway address for KMS
 # Optional, the default is "". Only required for KMS instance gateway access.
 # Agent has built-in CA certificates for some regional instance gateways, which don’t require setting this parameter as per alibaba-kms-agent/internal/kms/privateca.go.
 CaFilePath = ""
+# Optional, the default value is "", ECSInstanceIdentity, ACKOidcJwt, ClientKey
+AuthMethod = ""
+# Optional, the default value is ""
+AapArn = ""
+# Optional, the default value is "", just for ACKOidcJwt
+TokenPath = ""
+# Optional, the default value is "", just for ClientKey
+ClientKeyConfigPath = ""
+# # Optional, the default value is "", just for ClientKey
+ClientKeyPasswordPath = ""
 
 [Cache]
 # Optional, cache type, the default is InMemory. Currently, only supports InMemory cache
@@ -256,3 +266,8 @@ func main() {
 	fmt.Printf("status code %d - %s \n", resp.StatusCode, string(body))
 }
 ```
+## Release Note
+| Version | Date       | Change Log        |
+|---------|------------|---------|
+| 1.0.0   | 2025-01-19 | Initial release  |
+| 1.1.0   | 2026-05-20 | Support for Alibaba Cloud native authentication |

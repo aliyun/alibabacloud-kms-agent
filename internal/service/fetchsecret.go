@@ -25,7 +25,7 @@ func (s *Server) FetchSecret(ctx context.Context, params *model.GetSecretParams)
 	}
 
 	if cacheSecret != nil && !isExpired {
-		s.loggerWrapper.Info("get secret[%s] from cache success.", params.SecretID)
+		s.loggerWrapper.Debug("get secret[%s] from cache success.", params.SecretID)
 		return cacheSecret.(string), nil
 	}
 
@@ -39,7 +39,7 @@ func (s *Server) FetchSecret(ctx context.Context, params *model.GetSecretParams)
 		}
 		return "", err
 	}
-	s.loggerWrapper.Info("get secret[%s] from kms.", params.SecretID)
+	s.loggerWrapper.Debug("get secret[%s] from kms.", params.SecretID)
 
 	err = s.cacheStore.Put(ctx, cacheKey, kmsSecret)
 	if err != nil {

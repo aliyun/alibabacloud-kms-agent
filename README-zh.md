@@ -75,6 +75,16 @@ Endpoint = "kms.cn-hangzhou.aliyuncs.com"  # KMS公共网关地址
 # 可选，不填默认为空，仅访问KMS实例网关需要CA。
 # Agent已经内置了部分地域实例网关的CA证书，alibaba-kms-agent/internal/kms/privateca.go 里已经内置CA的地域无需再设置该参数。
 CaFilePath = ""
+# Agent访问KMS的认证方式，不填默认值 为空，表示使用阿里云默认凭证链方式访问KMS。 可选值：ECSInstanceIdentity, ACKOidcJwt, ClientKey
+AuthMethod = ""
+# 可选, 默认值为空
+AapArn = ""
+# ACKOidcJwt方式需要设置TokenPath
+TokenPath = ""
+#  ClientKey方式需要设置ClientKeyConfigPath
+ClientKeyConfigPath = ""
+#  ClientKey方式需要设置ClientKeyPasswordPath
+ClientKeyPasswordPath = ""
 
 [Cache]
 # 可选, 缓存类型，不填默认为 InMemory，当前Agent仅支持内存型缓存
@@ -143,7 +153,7 @@ MaxBackups = 2
 ### Linux 环境部署
 将 kms agent 部署到 Linux 服务器上并托管给 systemd。
 #### 1. 设置身份凭证
-如果部署环境是阿里云ECS，推荐使用ECSRamRole的安全认证方式访问阿里云KMS服务，当然也可以使用环境变量、Credentials配置文件等认证方式。
+如果部署环境是阿里云ECS，可以使用ECSRamRole的安全认证方式访问阿里云KMS服务，当然也可以使用环境变量、Credentials配置文件等认证方式。
 为 ECS 设置 实例RAM 角色参考：[实例RAM角色](https://help.aliyun.com/zh/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance?spm=a2c4g.11174283.help-menu-25365.d_4_11_3.15cade53RS4CV9&scm=20140722.H_61175._.OR_help-T_cn~zh-V_1)
 
 #### 2. 安装并启动Agent
@@ -243,3 +253,8 @@ func main() {
 	fmt.Printf("status code %d - %s \n", resp.StatusCode, string(body))
 }
 ```
+## Release Note
+| 版本号   | 变更时间       | 变更内容         |
+|-------|------------|--------------|
+| 1.0.0 | 2025-01-19 | 初始版本发布       |
+| 1.1.0 | 2026-05-20 | 支持阿里云云原生认证方式 |

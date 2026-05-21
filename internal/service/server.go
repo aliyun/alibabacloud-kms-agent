@@ -4,9 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/aliyun/alibabacloud-kms-agent/internal/conf"
-	"github.com/aliyun/alibabacloud-kms-agent/internal/logger"
-	"github.com/aliyun/alibabacloud-kms-agent/internal/model"
 	"io/ioutil"
 	"net"
 	"net/http"
@@ -17,6 +14,10 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+
+	"github.com/aliyun/alibabacloud-kms-agent/internal/conf"
+	"github.com/aliyun/alibabacloud-kms-agent/internal/logger"
+	"github.com/aliyun/alibabacloud-kms-agent/internal/model"
 
 	"github.com/aliyun/alibabacloud-kms-agent/internal/cache"
 	"github.com/aliyun/alibabacloud-kms-agent/internal/kms"
