@@ -12,6 +12,7 @@ func Execute() {
 
 	rootCmd.AddCommand(tokenCmd)
 	rootCmd.AddCommand(agentCmd)
+	rootCmd.AddCommand(waitCmd)
 
 	if err := rootCmd.Execute(); err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "failed to execute cmd: %v\n", err)

@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	kmssdk "github.com/alibabacloud-go/kms-20160120/v3/client"
-	"github.com/aliyun/alibabacloud-kms-agent/internal/model"
 	"net/http"
 	"time"
+
+	kmssdk "github.com/alibabacloud-go/kms-20160120/v3/client"
+	"github.com/aliyun/alibabacloud-kms-agent/internal/model"
 )
 
 const (
@@ -33,6 +34,11 @@ func (s *Server) handleGetSecret(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), time.Second*10)
 	defer cancel()
+
+	aapArn := r.Header.Get("AapArn")
+	if aapArn != "" {
+		ctx = context.WithValue(ctx, "AapArn", aapArn)
+	}
 
 	secret, err := s.FetchSecret(ctx, params)
 	if err != nil {

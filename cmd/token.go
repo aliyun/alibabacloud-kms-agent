@@ -54,7 +54,7 @@ func generateToken(length int) (string, error) {
 }
 
 func saveTokenToFile(content, filePath string) error {
-	file, err := os.OpenFile(filePath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0640)
+	file, err := os.OpenFile(filePath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 	if err != nil {
 		return fmt.Errorf("create file error:%w", err)
 	}

@@ -11,6 +11,7 @@ CacheSize = 1000
 TtlSeconds = 300
 
 [Log]
+LogMode = "File"
 LogLevel = "Debug"
 LogPath = "./logs/"
 MaxSize = 100

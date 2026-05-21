@@ -24,6 +24,16 @@ Region = "cn-hangzhou"
 Endpoint = "kms.cn-hangzhou.aliyuncs.com"
 # Optional, the default value is "", just instance gateway need
 CaFilePath = ""
+# Optional, the default value is "", ECSInstanceIdentity, ACKOidcJwt, ClientKey
+AuthMethod = ""
+# Optional, the default value is ""
+AapArn = ""
+# Optional, the default value is "", just for ACKOidcJwt
+TokenPath = ""
+# Optional, the default value is "", just for ClientKey
+ClientKeyConfigPath = ""
+# # Optional, the default value is "", just for ClientKey
+ClientKeyPasswordPath = ""
 
 [Cache]
 # Optional, the default value is InMemory
@@ -36,6 +46,8 @@ TtlSeconds = 300
 EnableLRU = false
 
 [Log]
+# Optional, the default value is File. Valid value can be File or Stdout
+LogMode = "File"
 # Optional, the default value is Debug
 LogLevel = "Debug"
 # Optional, the default value is ./logs/
