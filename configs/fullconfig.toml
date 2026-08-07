@@ -35,6 +35,9 @@ ClientKeyConfigPath = ""
 # # Optional, the default value is "", just for ClientKey
 ClientKeyPasswordPath = ""
 
+# Optional, the default value is "", just for MutiCloud
+IdaasConfigPath = ""
+
 [Cache]
 # Optional, the default value is InMemory
 CacheType = "InMemory"

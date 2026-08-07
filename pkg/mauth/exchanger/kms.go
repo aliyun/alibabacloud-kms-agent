@@ -9,6 +9,7 @@ import (
 	openapiutil "github.com/alibabacloud-go/openapi-util/service"
 	util "github.com/alibabacloud-go/tea-utils/v2/service"
 	"github.com/alibabacloud-go/tea/tea"
+	"github.com/aliyun/alibabacloud-kms-agent/internal/useragent"
 	"github.com/aliyun/credentials-go/credentials"
 )
 
@@ -44,6 +45,7 @@ func (kms *KMSExchanger) ExchangeCredential(ctx context.Context, bearerToken str
 		ReadTimeout:    tea.Int(3 * 1000),
 		ConnectTimeout: tea.Int(3 * 1000),
 		Protocol:       tea.String("https"),
+		UserAgent:      tea.String(useragent.GetUserAgent()),
 	}
 	if kms.ca != "" {
 		config.Ca = tea.String(kms.ca)

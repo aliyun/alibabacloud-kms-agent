@@ -12,5 +12,13 @@
 .vscode/
 logs/
 vendor/
-test/
 target/
+
+deploy/ack/agent/alibabacloud-kms-agent
+config.toml
+credentials
+alibabacloud-kms-agent
+
+# Installer build outputs
+installer/install_alibabacloud_kms_agent
+installer/install_alibabacloud_kms_agent_arm64

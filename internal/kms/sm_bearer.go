@@ -47,6 +47,12 @@ func NewSecretManagerClientWithBearer(openApiConfig *openapi.Config, cfg conf.Km
 	if cfg.ClientKeyPasswordPath != nil && *cfg.ClientKeyPasswordPath != "" {
 		authConfig.ClientKeyPasswordPath = *cfg.ClientKeyPasswordPath
 	}
+
+	// muti cloud
+	if cfg.IDAASConfigPath != nil && *cfg.IDAASConfigPath != "" {
+		authConfig.IdaasConfigPath = *cfg.IDAASConfigPath
+	}
+
 	if openApiConfig.Ca != nil && *openApiConfig.Ca != "" {
 		authConfig.Ca = *openApiConfig.Ca
 	}
@@ -139,6 +145,7 @@ func (sm *SecretManagerClientWithBearer) getSecretValue(ctx context.Context, req
 		Protocol:       sm.commonApiConfig.Protocol,
 		Endpoint:       sm.commonApiConfig.Endpoint,
 		Ca:             sm.commonApiConfig.Ca,
+		UserAgent:      sm.commonApiConfig.UserAgent,
 		BearerToken:    tea.String(signature),
 	}
 	kmsClient, err := kmssdk.NewClient(newOpenapiConfig)

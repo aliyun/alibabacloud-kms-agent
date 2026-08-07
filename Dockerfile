@@ -1,4 +1,6 @@
-FROM golang:1.22 as builder
+FROM --platform=$BUILDPLATFORM registry-cn-hangzhou.ack.aliyuncs.com/dev/golang:1.23.7 AS builder
+ARG TARGETOS
+ARG TARGETARCH
 
 WORKDIR /usr/local/alibabacloudkmsagent
 
@@ -11,9 +13,10 @@ COPY configs/ configs/
 COPY internal/ internal/
 COPY pkg/ pkg/
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build .
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build .
 
-FROM scratch
+FROM --platform=${TARGETPLATFORM:-linux/amd64} registry-cn-hangzhou.ack.aliyuncs.com/dev/alpine:3.20-base
+
 
 WORKDIR /usr/local/alibabacloudkmsagent
 
