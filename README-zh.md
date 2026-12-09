@@ -11,7 +11,24 @@ https://help.aliyun.com/zh/sdk/developer-reference/v2-manage-go-access-credentia
 KMS Agent 分为 HTTPServer、缓存、KMS服务、日志管理 4 部分， 可以通过配置文件对这 4 部分进行配置。
 KMS Agent在 HTTPServer里默认开启针对服务端请求伪造(SSRF)的保护，开启后应用程序需要携带SSRF Token 才能访问Agent获取凭据。
 
+## 下载预编译二进制
+
+从 1.1.0 版本开始，推送 tag 后会通过 GitHub Actions 自动构建并发布常见平台的可执行文件到 [GitHub Releases](https://github.com/aliyun/alibabacloud-kms-agent/releases)。
+
+当前提供以下平台的二进制文件：
+
+| 平台    | 架构         |
+|---------|-------------|
+| Linux   | amd64, arm64 |
+| Windows | amd64, arm64 |
+| macOS   | amd64, arm64 |
+
+前往 Release 页面下载对应平台的二进制文件即可直接使用，无需手动编译。
+
 ## 编译二进制
+
+> 如果您已经下载了预编译二进制文件，可以跳过本节。
+
  基于源码安装您要先安装golang环境，然后下载源码进行编译。
 
 ### 安装Go环境

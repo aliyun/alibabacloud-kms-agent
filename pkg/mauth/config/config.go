@@ -20,13 +20,37 @@ type AuthConfig struct {
 	// KmsEndpoint KMS端点
 	KmsEndpoint string `json:"KmsEndpoint,omitempty"`
 	Ca          string `json:"Ca,omitempty"`
+	// MutiCloud
+	IdaasConfigPath string `json:"IdaasConfigPath,omitempty"`
 }
 
 const (
 	ECSInstanceIdentity = "ECSInstanceIdentity"
 	ACKOidcJwt          = "ACKOidcJwt"
 	ClientKey           = "ClientKey"
+
+	AwsEc2PKCS7           = "AwsEc2PKCS7"
+	AwsEksOIDC            = "AwsEksOIDC"
+	GcpVmOIDC             = "GcpVmOIDC"
+	GcpGkeOIDC            = "GcpGkeOIDC"
+	AzureVmOIDC           = "AzureVmOIDC"
+	AzureAksOIDC          = "AzureAksOIDC"
+	GenericKubernetesOIDC = "GenericKubernetesOIDC"
 )
+
+var CloudNativeAccessMethodMap = map[string]bool{
+	ECSInstanceIdentity: true,
+	ACKOidcJwt:          true,
+	ClientKey:           true,
+
+	AwsEc2PKCS7:           true,
+	AwsEksOIDC:            true,
+	GcpVmOIDC:             true,
+	GcpGkeOIDC:            true,
+	AzureVmOIDC:           true,
+	AzureAksOIDC:          true,
+	GenericKubernetesOIDC: true,
+}
 
 /*
 写一个config 校验文件
@@ -59,6 +83,13 @@ func (c *AuthConfig) Validate() error {
 		}
 		if _, err := os.Stat(c.ClientKeyPasswordPath); os.IsNotExist(err) {
 			return fmt.Errorf("client key password file does not exist: %s", c.ClientKeyPasswordPath)
+		}
+	case AwsEc2PKCS7, AwsEksOIDC, GcpVmOIDC, GcpGkeOIDC, AzureVmOIDC, AzureAksOIDC, GenericKubernetesOIDC:
+		if c.IdaasConfigPath == "" {
+			return fmt.Errorf("IDAAS is required for %s authentication", c.AuthMethod)
+		}
+		if _, err := os.Stat(c.IdaasConfigPath); os.IsNotExist(err) {
+			return fmt.Errorf("IDAAS config file does not exist: %s", c.IdaasConfigPath)
 		}
 	default:
 		return fmt.Errorf("unsupported authentication method: %s", c.AuthMethod)

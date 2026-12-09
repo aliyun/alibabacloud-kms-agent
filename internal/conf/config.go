@@ -87,6 +87,7 @@ type KmsConfig struct {
 	TokenPath             *string `toml:"TokenPath,omitempty"`
 	ClientKeyConfigPath   *string `toml:"ClientKeyConfigPath,omitempty"`
 	ClientKeyPasswordPath *string `toml:"ClientKeyPasswordPath,omitempty"`
+	IDAASConfigPath       *string `toml:"IDAASConfigPath,omitempty"`
 	Environment           *string `toml:"Environment,omitempty"`
 }
 

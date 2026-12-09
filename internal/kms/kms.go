@@ -12,6 +12,7 @@ import (
 	"github.com/alibabacloud-go/tea/tea"
 	"github.com/aliyun/alibabacloud-kms-agent/internal/conf"
 	"github.com/aliyun/alibabacloud-kms-agent/internal/logger"
+	"github.com/aliyun/alibabacloud-kms-agent/internal/useragent"
 	mauthconfig "github.com/aliyun/alibabacloud-kms-agent/pkg/mauth/config"
 	"github.com/aliyun/credentials-go/credentials"
 	"github.com/aliyun/credentials-go/credentials/providers"
@@ -37,6 +38,7 @@ func NewKeyManagementService(cfg conf.KmsConfig, lw logger.Wrapper) (*KeyManagem
 		ReadTimeout:    tea.Int(3 * 1000),
 		ConnectTimeout: tea.Int(3 * 1000),
 		Protocol:       tea.String("https"),
+		UserAgent:      tea.String(useragent.GetUserAgent()),
 	}
 
 	if *cfg.Endpoint != "" {
@@ -63,14 +65,16 @@ func NewKeyManagementService(cfg conf.KmsConfig, lw logger.Wrapper) (*KeyManagem
 	// cloud native credential
 	var cloudNativeSmClient SMInterface
 	var err error
-	if cfg.AuthMethod != nil && (*cfg.AuthMethod == mauthconfig.ECSInstanceIdentity || *cfg.AuthMethod == mauthconfig.ACKOidcJwt || *cfg.AuthMethod == mauthconfig.ClientKey) {
-		cloudNativeSmClient, err = NewSecretManagerClientWithBearer(config, cfg, lw)
-		if err != nil {
-			return nil, fmt.Errorf("create secret manager client with bearer failed: %w", err)
+	if cfg.AuthMethod != nil {
+		if _, ok := mauthconfig.CloudNativeAccessMethodMap[*cfg.AuthMethod]; ok {
+			cloudNativeSmClient, err = NewSecretManagerClientWithBearer(config, cfg, lw)
+			if err != nil {
+				return nil, fmt.Errorf("create secret manager client with bearer failed: %w", err)
+			}
+			kmsServiceManagement.cloudNativeIdentitySMClient = cloudNativeSmClient
+			kmsServiceManagement.cloudNativeAuthType = *cfg.AuthMethod
+			return kmsServiceManagement, nil
 		}
-		kmsServiceManagement.cloudNativeIdentitySMClient = cloudNativeSmClient
-		kmsServiceManagement.cloudNativeAuthType = *cfg.AuthMethod
-		return kmsServiceManagement, nil
 	}
 
 	// 兼容 ACK 场景

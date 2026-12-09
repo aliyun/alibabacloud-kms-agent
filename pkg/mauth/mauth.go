@@ -64,8 +64,9 @@ func NewMAuth(c config.AuthConfig, lw logger.Wrapper) (*MAuth, error) {
 	// 创建认证器管理器
 	authenticatorManager, err := authenticator.NewAuthenticatorManager(
 		authenticator.Config{
-			AuthMethod: c.AuthMethod,
-			TokenPath:  c.TokenPath,
+			AuthMethod:      c.AuthMethod,
+			TokenPath:       c.TokenPath,
+			IdaasConfigPath: c.IdaasConfigPath,
 		})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create authenticator manager: %w", err)

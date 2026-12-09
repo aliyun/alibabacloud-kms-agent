@@ -16,7 +16,24 @@ These components can be configured via a configuration file. By default, the KMS
 When enabled, applications need to provide an SSRF Token to access the Agent and retrieve secrets.
 It is highly recommended to enable this protection when deploying in VM or physical machine environments.
 
+## Download Prebuilt Binaries
+
+Starting from version 1.1.0, prebuilt binaries for common platforms are automatically published to [GitHub Releases](https://github.com/aliyun/alibabacloud-kms-agent/releases) via GitHub Actions when a new tag is pushed.
+
+The following platform binaries are provided:
+
+| Platform | Architecture |
+|----------|-------------|
+| Linux    | amd64, arm64 |
+| Windows  | amd64, arm64 |
+| macOS    | amd64, arm64 |
+
+Visit the release page and download the binary matching your platform. No compilation is required.
+
 ## Build Agent Binary
+
+> If you have already downloaded the prebuilt binary, you can skip this section.
+
 For source code installation, you need to have the Go environment installed, download the source code, and compile it.
 
 Install Go Environment

@@ -1,0 +1,21 @@
+[Unit]
+Description=AlibabaCloud KMS Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+KillMode=process
+KillSignal=SIGINT
+# app user
+User=root
+WorkingDirectory=/usr/local/alibabacloudkmsagent
+Environment="KMS_TOKEN=file:///var/run/kmstoken"
+Type=exec
+Restart=always
+TimeoutSec=1min
+RestartSec=2
+ExecStartPre=/usr/local/alibabacloudkmsagent/alibabacloud-kms-agent token /var/run/kmstoken
+ExecStart=/usr/local/alibabacloudkmsagent/alibabacloud-kms-agent agent /usr/local/alibabacloudkmsagent/config.toml
+
+[Install]
+WantedBy=multi-user.target

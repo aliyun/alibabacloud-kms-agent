@@ -35,6 +35,10 @@ func NewAuthenticatorManager(config Config) (Authenticator, error) {
 		}
 	case ECSInstanceIdentity:
 		authenticator = &ECSAuthenticator{}
+	case AwsEc2PKCS7, AwsEksOIDC, GcpVmOIDC, GcpGkeOIDC, AzureVmOIDC, AzureAksOIDC, GenericKubernetesOIDC:
+		authenticator = &MultiCloudIDaaSAuthenticator{
+			IdaasConfigPath: config.IdaasConfigPath,
+		}
 	default:
 		return nil, fmt.Errorf("unsupported authentication method: %s", config.AuthMethod)
 	}
