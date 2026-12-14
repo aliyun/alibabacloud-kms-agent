@@ -17,6 +17,7 @@ const (
 	QueryParamsVersionId    = "versionId"
 	QueryParamsVersion      = "version"
 	QueryParamsVersionStage = "versionStage"
+	QueryParamsForceRefresh = "forceRefresh"
 )
 
 func (s *Server) handlePing(w http.ResponseWriter, r *http.Request) {

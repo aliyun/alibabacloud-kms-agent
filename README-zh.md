@@ -234,6 +234,13 @@ docker push registry.cn-hangzhou.aliyuncs.com/<namespace>/<repository>:app-1.0
  curl -v -H "X-Vault-Token:<token>" 'http://localhost:2025/secretsmanager/get?secretId=<SecretId>'
 ```
 
+### 强制刷新缓存
+默认情况下，缓存有效期内的凭据直接由本地缓存返回。如需从 KMS 获取最新值，可在请求中追加 `forceRefresh=true`：
+```bash
+curl -v -H "X-Vault-Token:<token>" 'http://localhost:2025/secretsmanager/get?secretId=<SecretId>&forceRefresh=true'
+```
+强制刷新会跳过本地缓存并访问 KMS。刷新失败时直接返回 KMS 错误，不会降级为本地缓存中的旧值；普通请求仍按 `IgnoreTransientErrors` 配置决定是否返回旧值。
+
 ### 使用 Go 代码
 ```go
 package main

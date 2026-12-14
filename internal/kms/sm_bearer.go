@@ -162,7 +162,7 @@ func (sm *SecretManagerClientWithBearer) getSecretValue(ctx context.Context, req
 	}
 
 	runtime := &teautil.RuntimeOptions{}
-	runtime.Autoretry = tea.Bool(true)
+	runtime.Autoretry = tea.Bool(sdKAutoRetryEnabled(ctx))
 	runtime.MaxAttempts = tea.Int(3)
 	return kmsClient.GetSecretValueWithOptions(request, runtime)
 }
