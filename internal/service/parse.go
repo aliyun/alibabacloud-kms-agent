@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/aliyun/alibabacloud-kms-agent/internal/model"
@@ -26,7 +28,10 @@ func getSecretParams(r *http.Request, pathPrefix string) (*model.GetSecretParams
 
 func getParamsFromQuery(r *http.Request) (*model.GetSecretParams, error) {
 	params := &model.GetSecretParams{}
-	query := r.URL.Query()
+	query, err := parseRawQuery(r)
+	if err != nil {
+		return nil, err
+	}
 
 	if val, exists := query[QueryParamsSecretId]; exists {
 		params.SecretID = val[0]
@@ -44,8 +49,11 @@ func getParamsFromQuery(r *http.Request) (*model.GetSecretParams, error) {
 	if val, exists := query[QueryParamsVersionStage]; exists {
 		params.VersionStage = val[0]
 	}
+	if err := parseForceRefresh(query, params); err != nil {
+		return nil, err
+	}
 	for param := range query {
-		if param != QueryParamsSecretId && param != QueryParamsVersionId && param != QueryParamsVersion && param != QueryParamsVersionStage {
+		if param != QueryParamsSecretId && param != QueryParamsVersionId && param != QueryParamsVersion && param != QueryParamsVersionStage && param != QueryParamsForceRefresh {
 			return nil, fmt.Errorf("unknown parameter: %s", param)
 		}
 	}
@@ -60,7 +68,10 @@ func getParamsFromPath(r *http.Request, pathPrefix string) (*model.GetSecretPara
 	}
 	params.SecretID = secretPath[len(pathPrefix):]
 
-	query := r.URL.Query()
+	query, err := parseRawQuery(r)
+	if err != nil {
+		return nil, err
+	}
 	if val, exists := query[QueryParamsVersionId]; exists {
 		params.VersionID = val[0]
 	}
@@ -71,10 +82,39 @@ func getParamsFromPath(r *http.Request, pathPrefix string) (*model.GetSecretPara
 	if val, exists := query[QueryParamsVersionStage]; exists {
 		params.VersionStage = val[0]
 	}
+	if err := parseForceRefresh(query, params); err != nil {
+		return nil, err
+	}
 	for param := range query {
-		if param != QueryParamsVersionId && param != QueryParamsVersion && param != QueryParamsVersionStage {
+		if param != QueryParamsVersionId && param != QueryParamsVersion && param != QueryParamsVersionStage && param != QueryParamsForceRefresh {
 			return nil, fmt.Errorf("unknown parameter: %s", param)
 		}
 	}
 	return params, nil
+}
+
+func parseRawQuery(r *http.Request) (url.Values, error) {
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, errors.New("invalid query string")
+	}
+	return query, nil
+}
+
+func parseForceRefresh(query url.Values, params *model.GetSecretParams) error {
+	val, exists := query[QueryParamsForceRefresh]
+	if !exists {
+		return nil
+	}
+	// A repeated forceRefresh is ambiguous: honoring only the first value could
+	// silently downgrade an intended forced read to a cached one.
+	if len(val) != 1 {
+		return errors.New("invalid parameter forceRefresh: repeated parameter")
+	}
+	forceRefresh, err := strconv.ParseBool(val[0])
+	if err != nil {
+		return fmt.Errorf("invalid parameter forceRefresh: %s", val[0])
+	}
+	params.ForceRefresh = forceRefresh
+	return nil
 }

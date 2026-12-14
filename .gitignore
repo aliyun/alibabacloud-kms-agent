@@ -22,3 +22,11 @@ alibabacloud-kms-agent
 # Installer build outputs
 installer/install_alibabacloud_kms_agent
 installer/install_alibabacloud_kms_agent_arm64
+
+# Python bytecode from the regression skill
+__pycache__/
+*.pyc
+
+# Internal-only regression harness (not for upstream)
+skills/
+tests/
