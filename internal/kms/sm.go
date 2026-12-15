@@ -36,7 +36,7 @@ func newSecretManagerClient(config *openapi.Config) (*secretManagerClient, error
 func (smClient *secretManagerClient) GetSecretValue(ctx context.Context, request *kmssdk.GetSecretValueRequest) (*kmssdk.GetSecretValueResponseBody, error) {
 
 	runtime := &teautil.RuntimeOptions{}
-	runtime.Autoretry = tea.Bool(true)
+	runtime.Autoretry = tea.Bool(sdKAutoRetryEnabled(ctx))
 	runtime.MaxAttempts = tea.Int(3)
 
 	var ret = new(kmssdk.GetSecretValueResponse)

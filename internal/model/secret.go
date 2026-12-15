@@ -5,6 +5,7 @@ type GetSecretParams struct {
 	SecretID     string
 	VersionID    string
 	VersionStage string
+	ForceRefresh bool
 }
 
 type ResponseType int
