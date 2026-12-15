@@ -247,6 +247,13 @@ curl -v -H "X-Vault-Token:$(</var/run/kmstoken)" 'http://localhost:2025/secretsm
 curl -v -H "X-Vault-Token:<token>" 'http://localhost:2025/secretsmanager/get?secretId=<SecretId>'
 ```
 
+### Force Refresh Cache
+By default, a credential is served from the local cache while it is still valid. To fetch the latest value from KMS, append `forceRefresh=true` to the request:
+```bash
+curl -v -H "X-Vault-Token:<token>" 'http://localhost:2025/secretsmanager/get?secretId=<SecretId>&forceRefresh=true'
+```
+Force refresh bypasses the local cache and calls KMS. If the refresh fails, the KMS error is returned; a stale cached value is never returned. Normal requests still honor `IgnoreTransientErrors`.
+
 ### Using Go Code
 ```go
 package main

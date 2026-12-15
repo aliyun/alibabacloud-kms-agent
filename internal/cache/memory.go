@@ -51,12 +51,15 @@ func (c *InMemoryCache) Put(ctx context.Context, key string, value interface{}) 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	expiration := time.Now().Unix() + int64(c.ttl)
+	item := &Item{
+		key:        key,
+		value:      value,
+		expiration: time.Now().Unix() + int64(c.ttl),
+	}
 
 	if element, exists := c.items[key]; exists {
 		c.List.MoveToFront(element)
-		element.Value.(*Item).value = value
-		element.Value.(*Item).expiration = expiration
+		element.Value = item
 		return
 	}
 
@@ -64,7 +67,6 @@ func (c *InMemoryCache) Put(ctx context.Context, key string, value interface{}) 
 		c.removeOldest()
 	}
 
-	item := &Item{key: key, value: value, expiration: expiration}
 	element := c.List.PushFront(item)
 	c.items[key] = element
 

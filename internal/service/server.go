@@ -156,6 +156,9 @@ func (s *Server) validateMaxConn(r *http.Request) error {
 
 	count := atomic.AddInt32(&s.connCount, 1)
 	if count >= int32(limit) {
+		// The caller only registers the decrement after admission succeeds.
+		// Roll back here so rejected requests do not permanently consume capacity.
+		atomic.AddInt32(&s.connCount, -1)
 		return errors.New("connection limit exceeded")
 	}
 
